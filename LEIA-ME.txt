@@ -1,0 +1,10 @@
+APP DE ORÇAMENTOS PARA IPHONE (funciona offline, dados só no aparelho)
+
+1) Coloque TODOS os arquivos desta pasta num site estático com HTTPS (ex.: GitHub Pages, Netlify ou Cloudflare Pages).
+   Os arquivos são: index.html, manifest.webmanifest, sw.js, icon-180.png, icon-192.png, icon-512.png.
+2) No iPhone, abra o endereço no Safari.
+3) Toque em Compartilhar e depois em "Adicionar à Tela de Início".
+4) Abra pelo ícone novo. Depois da primeira abertura funciona sem internet.
+
+Os dados ficam só no iPhone. Faça backup em: Mais > Minha empresa > Exportar backup (guarde no app Arquivos).
+Para atualizar o app, troque os arquivos no site e aumente o número da versão em sw.js (orcamentos-v1 -> orcamentos-v2).
