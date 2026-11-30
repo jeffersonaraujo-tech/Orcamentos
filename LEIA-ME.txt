@@ -7,4 +7,4 @@ APP DE ORÇAMENTOS PARA IPHONE (funciona offline, dados só no aparelho)
 4) Abra pelo ícone novo. Depois da primeira abertura funciona sem internet.
 
 Os dados ficam só no iPhone. Faça backup em: Mais > Minha empresa > Exportar backup (guarde no app Arquivos).
-Para atualizar o app, troque os arquivos no site e aumente o número da versão em sw.js (orcamentos-v1 -> orcamentos-v2).
+Para atualizar o app, troque os arquivos no site e aumente o número da versão em sw.js (orcamentos-v2 -> orcamentos-v3).
