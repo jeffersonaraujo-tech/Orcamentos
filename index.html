@@ -628,9 +628,9 @@ const QM=17.5;
 const QC={mcb1:["Disjuntor 1P","Proteção",1],mcb2:["Disjuntor 2P","Proteção",2],mcb3:["Disjuntor 3P","Proteção",3],idr2:["DR 2P (diferencial residual)","Proteção",2],idr4:["DR 4P (diferencial residual)","Proteção",4],
 dps1:["DPS 1P","Proteção",1],dps2:["DPS 2P","Proteção",2],dps3:["DPS 3P","Proteção",3],dps4:["DPS 4P","Proteção",4],sec2:["Interruptor seccionador 2P","Proteção",2],sec3:["Interruptor seccionador 3P","Proteção",3],sec4:["Interruptor seccionador 4P","Proteção",4],
 mccb3:["Disjuntor caixa moldada 3P","Proteção",4],dm:["Disjuntor-motor","Comando",3],cont3:["Contator 3P","Comando",3],rt:["Relé de sobrecarga","Comando",3],rimp:["Relé de impulso","Comando",1],tmp:["Temporizador","Comando",1],min:["Minuteria","Comando",1],crep:["Interruptor crepuscular","Comando",2],
-fonte:["Fonte 24 Vcc","Medição e alimentação",3],med:["Medidor de energia","Medição e alimentação",4],bn:["Barramento de neutro","Distribuição",0],bt:["Barramento de terra","Distribuição",0],res:["Espaço reserva","Distribuição",0]};
-const QD0={mcb1:{a:"20",c:"C"},mcb2:{a:"40",c:"C"},mcb3:{a:"63",c:"C"},idr2:{a:"40",c:"30"},idr4:{a:"63",c:"30"},dps1:{a:"40",c:"II"},dps2:{a:"40",c:"II"},dps3:{a:"40",c:"II"},dps4:{a:"40",c:"II"},sec2:{a:"63"},sec3:{a:"100"},sec4:{a:"100"},mccb3:{a:"100"},dm:{a:"6,3"},cont3:{a:"25"},rt:{a:"6,3"},fonte:{a:"5"},bn:{a:"12"},bt:{a:"12"},res:{a:"1"}};
-const qMod=c=>c.t=="bn"||c.t=="bt"?(num(c.a)<=7?4:num(c.a)<=12?6:9):c.t=="res"?Math.max(1,Math.min(6,Math.round(num(c.a))||1)):QC[c.t][2];
+fonte:["Fonte 24 Vcc","Medição e alimentação",3],med:["Medidor de energia","Medição e alimentação",4],bn:["Barramento de neutro","Distribuição",0],bt:["Barramento de terra","Distribuição",0],res:["Espaço reserva","Distribuição",0],borne:["Borneira (bloco de terminais)","Distribuição",0],rint:["Relé de interface 24 Vcc","Comando",1]};
+const QD0={mcb1:{a:"20",c:"C"},mcb2:{a:"40",c:"C"},mcb3:{a:"63",c:"C"},idr2:{a:"40",c:"30"},idr4:{a:"63",c:"30"},dps1:{a:"40",c:"II"},dps2:{a:"40",c:"II"},dps3:{a:"40",c:"II"},dps4:{a:"40",c:"II"},sec2:{a:"63"},sec3:{a:"100"},sec4:{a:"100"},mccb3:{a:"100"},dm:{a:"6,3"},cont3:{a:"25"},rt:{a:"6,3"},fonte:{a:"5"},bn:{a:"12"},bt:{a:"12"},res:{a:"1"},borne:{a:"10"},rint:{a:"24"}};
+const qMod=c=>c.t=="bn"||c.t=="bt"?(num(c.a)<=7?4:num(c.a)<=12?6:9):c.t=="res"?Math.max(1,Math.min(6,Math.round(num(c.a))||1)):c.t=="borne"?(num(c.a)<=5?2:num(c.a)<=10?4:num(c.a)<=15?6:8):QC[c.t][2];
 const qPol=t=>({mcb1:1,mcb2:2,mcb3:3,idr2:2,idr4:4,dps1:1,dps2:2,dps3:3,dps4:4,sec2:2,sec3:3,sec4:4,mccb3:3,dm:3,cont3:3,rt:3}[t]||0);
 const qBr=t=>/^(mcb|idr|dps|sec)/.test(t);
 function qLbl(c){const t=c.t,a=c.a,k=c.c;if(/^mcb/.test(t))return(k||"C")+a;if(/^idr/.test(t))return a+"A "+(k||30)+"mA";if(/^dps/.test(t))return"Cl."+(k||"II")+" "+a+"kA";if(/^sec/.test(t)||["mccb3","cont3","rt","fonte","dm"].indexOf(t)>=0)return a+"A";if(t=="bn")return"N";if(t=="bt")return"PE";return""}
@@ -639,12 +639,13 @@ function qNome(c){const t=c.t,p=qPol(t),a=c.a;
  if(/^idr/.test(t))return`Interruptor DR ${p}P ${a} A ${c.c||30} mA`;
  if(/^dps/.test(t))return`DPS classe ${c.c||"II"} ${p}P ${a} kA`;
  if(/^sec/.test(t))return`Interruptor seccionador ${p}P ${a} A`;
- return({mccb3:`Disjuntor caixa moldada 3P ${a} A`,dm:`Disjuntor-motor ${a} A`,cont3:`Contator 3P ${a} A`,rt:`Relé de sobrecarga ${a} A`,rimp:"Relé de impulso modular",tmp:"Temporizador modular",min:"Minuteria modular",crep:"Interruptor crepuscular modular",fonte:`Fonte 24 Vcc ${a} A`,med:"Medidor de energia modular",bn:`Barramento de neutro ${a} furos`,bt:`Barramento de terra ${a} furos`,res:`Espaço reserva (tampa cega) ${qMod(c)} módulo(s)`}[t]||QC[t][0])}
+ return({mccb3:`Disjuntor caixa moldada 3P ${a} A`,dm:`Disjuntor-motor ${a} A`,cont3:`Contator 3P ${a} A`,rt:`Relé de sobrecarga ${a} A`,rimp:"Relé de impulso modular",tmp:"Temporizador modular",min:"Minuteria modular",crep:"Interruptor crepuscular modular",fonte:`Fonte 24 Vcc ${a} A`,med:"Medidor de energia modular",bn:`Barramento de neutro ${a} furos`,bt:`Barramento de terra ${a} furos`,res:`Espaço reserva (tampa cega) ${qMod(c)} módulo(s)`,borne:`Borneira com ${a} bornes`,rint:`Relé de interface ${a} Vcc`}[t]||QC[t][0])}
 function qItems(q){const L=[];let n=0;q.rows.forEach((r,ri)=>r.it.forEach((c,i)=>{n++;L.push({n,r:ri,i,c})}));return L}
 const qDims=q=>({W:q.mods*QM+90,H:q.rows.length*150+70,D:120});
 function qBom(q){const m={},d=qDims(q),L=[];q.rows.forEach(r=>r.it.forEach(c=>{const k=qNome(c);m[k]=(m[k]||0)+1}));
+ if(q.est=="diag"){if(!q.rows.some(r=>r.it.some(c=>c.t=="bn")))m["Barramento de neutro 12 furos"]=1;if(!q.rows.some(r=>r.it.some(c=>c.t=="bt")))m["Barramento de terra 12 furos"]=1}
  L.push([`Caixa de distribuição para ${q.mods*q.rows.length} módulos DIN (cerca de ${Math.round(d.W)} x ${d.H} x ${d.D} mm)`,1],[`Trilho DIN 35 mm para ${q.mods} módulos`,q.rows.length]);
- const pc={};q.rows.forEach(r=>{if(num(r.pente)>0)pc[r.pente]=(pc[r.pente]||0)+1});Object.keys(pc).forEach(k=>L.push([`Barramento pente ${k}P (${q.mods} módulos)`,pc[k]]));
+ const pc={};q.rows.forEach(r=>{const pp=q.est=="diag"?(r.it.some(c=>/^mcb/.test(c.t)&&!/geral/i.test(c.n||""))?(+q.sis||1):0):num(r.pente);if(pp>0)pc[pp]=(pc[pp]||0)+1});Object.keys(pc).forEach(k=>L.push([`Barramento pente ${k}P (${q.mods} módulos)`,pc[k]]));
  Object.keys(m).sort().forEach(k=>L.push([k,m[k]]));L.push(["Canaleta ranhurada para fiação",q.rows.length+1]);return L}
 const qHex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const qSh=(h,f)=>"rgb("+qHex(h).map(v=>Math.max(0,Math.min(255,Math.round(v*f)))).join(",")+")";
@@ -656,6 +657,7 @@ function qScene(q){
  const circ=(x,y,r,col)=>g=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,6.2832);g.fill()};
  const scr=(x,y)=>g=>{g.fillStyle="#8A8F96";g.beginPath();g.arc(x,y,3.1,0,6.2832);g.fill();g.strokeStyle="#4D5258";g.lineWidth=.7;g.beginPath();g.moveTo(x-2,y);g.lineTo(x+2,y);g.stroke()};
  const txt=(s,fs,col,x,y)=>g=>{g.fillStyle=col;g.font="600 "+fs+"px -apple-system,Helvetica,Arial,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(s,x,y)};
+ const cage=(x,y,w,z,labs)=>{const np=labs.length,d=[rect(0,15,w,2,"#7B828A")];labs.forEach((l,k)=>{const cx=w*(k+.5)/np;d.push(scr(cx,9.5),txt(l,3.4,"#1b1f24",cx,3))});bx(x,y,z,w,17,9,"#A3AAB1",3,d)};
  const wallC=metal?"#C3C9CF":"#F4F4F1",plateC=metal?"#E8832A":"#E3E6E8";
  bx(-W/2,-H/2,-3,W,H,3,plateC,0);
  bx(-W/2-4,-H/2-4,-3,4,H+8,DZ,wallC,1);bx(W/2,-H/2-4,-3,4,H+8,DZ,wallC,1);bx(-W/2,H/2,-3,W,4,DZ,wallC,1);bx(-W/2,-H/2-4,-3,W,4,DZ,wallC,1);
@@ -667,16 +669,18 @@ function qScene(q){
   else if(/^idr/.test(t)){const d=[rect(0,0,w,14,"#D5D5CF"),rect(0,76,w,14,"#D5D5CF"),rect(2,28,w-4,36,"#E4E4DE")];ends(d);d.push(txt(L,5.2,"#222",w/2,22));bx(X,bot,z0,w,90,66,"#F0F0EC",3,d);bx(X+3,top-58,z0+66,w*.45,22,8,"#2A2A2C",3);bx(X+w*.62,top-50,z0+66,w*.28,9,5,"#F2C200",3,[txt("T",5,"#222",w*.14,4.5)])}
   else if(/^dps/.test(t)){const d=[rect(0,0,w,12,"#AEB5BC"),rect(0,78,w,12,"#AEB5BC")];ends(d);for(let j=0;j<p;j++)d.push(rect(QM*j+3.2,30,10,16,"#2FA84F"),txt("OK",3.6,"#fff",QM*j+8.2,38));d.push(txt("DPS",5.6,"#222",w/2,21),txt(L,4.2,"#222",w/2,60));bx(X,bot,z0,w,90,66,"#C9CFD5",3,d)}
   else if(/^sec/.test(t)){const d=[rect(0,0,w,14,"#D5D5CF"),rect(0,76,w,14,"#D5D5CF")];ends(d);d.push(txt(L,5.6,"#222",w/2,23));bx(X,bot,z0,w,90,66,"#EDEDEA",3,d);bx(X+3,top-63,z0+66,w-6,34,12,"#D9402B",3,[txt("I",6,"#fff",(w-6)/2,17)])}
-  else if(t=="mccb3"){bx(X,yc-55,z0,w,110,82,"#2B2E33",3,[txt(L,8,"#fff",w/2,20),rect(4,44,w-8,22,"#1B1D20"),txt("MCCB",5.4,"#aaa",w/2,92),scr(10,8),scr(w/2,8),scr(w-10,8),scr(10,102),scr(w/2,102),scr(w-10,102)]);bx(X+w/2-9,yc-18,z0+82,18,36,14,"#16181B",3,[rect(7,5,4,26,"#F2C200")])}
-  else if(t=="dm"){const d=[rect(0,0,w,12,"#2D333D"),rect(0,78,w,12,"#2D333D"),txt("MOTOR",5.4,"#fff",w/2,22),txt(L,6,"#F2C200",w/2,68)];ends(d);bx(X,bot,z0,w,90,70,"#3B4350",3,d);bx(X+w/2-11,yc-10,z0+70,22,22,14,"#2F6FDB",3,[circ(11,11,8,"#1F4FA6"),rect(10,3,2,9,"#fff")])}
-  else if(t=="cont3"){const d=[rect(0,0,w,14,"#2B2F35"),rect(0,76,w,14,"#2B2F35"),rect(5,26,w-10,30,"#4A5059"),txt("CONTATOR",5,"#fff",w/2,32),txt(L,6.4,"#8FD0FF",w/2,45),txt("A1",3.4,"#fff",w/2-9,7),txt("A2",3.4,"#fff",w/2+9,83)];ends(d);bx(X,bot,z0,w,90,84,"#3A3F46",3,d);bx(X+w/2-6,yc-26,z0+84,12,9,5,"#D6A400",3)}
-  else if(t=="rt"){const d=[rect(0,0,w,14,"#454E5A"),rect(0,76,w,14,"#454E5A"),txt("RT",6,"#fff",w/2,22),txt(L,6,"#fff",w/2,34)];ends(d);bx(X,bot,z0,w,90,72,"#566170",3,d);bx(X+w-20,yc-4,z0+72,14,14,8,"#E67E22",3,[circ(7,7,5,"#C75F0A")])}
-  else if(t=="rimp"||t=="tmp"||t=="min"){bx(X,bot,z0,w,90,62,"#DCE3EA",3,[rect(0,0,w,12,"#C3CBD3"),rect(0,78,w,12,"#C3CBD3"),txt(t=="rimp"?"IMP":t=="tmp"?"TMP":"MIN",5.4,"#223",w/2,24),scr(w/2,6),scr(w/2,84)]);bx(X+3,top-50,z0+62,w-6,12,6,"#2F6FDB",3)}
-  else if(t=="crep"){bx(X,bot,z0,w,90,62,"#E4E8EC",3,[rect(0,0,w,12,"#C9D0D7"),rect(0,78,w,12,"#C9D0D7"),circ(w/2,30,9,"#F4D35E"),txt("CREP",5.4,"#223",w/2,52),scr(8,6),scr(w-8,6),scr(8,84),scr(w-8,84)]);bx(X+w/2-5,top-70,z0+62,10,10,5,"#2F6FDB",3)}
-  else if(t=="fonte"){bx(X,bot,z0,w,90,66,"#59636F",3,[rect(0,0,w,12,"#454E5A"),rect(0,78,w,12,"#454E5A"),txt("24 Vcc",6,"#fff",w/2,30),txt(L,6,"#bfe",w/2,42),circ(w-9,60,3.2,"#3CD070"),scr(9,6),scr(w-9,6),scr(9,84),scr(w-9,84)])}
-  else if(t=="med"){bx(X,bot,z0,w,90,62,"#EEF0F2",3,[rect(0,0,w,12,"#D2D7DC"),rect(0,78,w,12,"#D2D7DC"),rect(6,24,w-12,24,"#27382A"),txt("000123.4",8,"#6CFF8A",w/2,36),txt("kWh",5,"#223",w/2,58),scr(10,6),scr(w-10,6),scr(10,84),scr(w-10,84)])}
+  else if(t=="mccb3"){bx(X,yc-55,z0,w,110,82,"#202328",3,[rect(5,20,w-10,24,"#E1E4E7"),txt(L,10,"#111",w/2,30),txt("Icu 25 kA · 415 V",4.2,"#333",w/2,39),txt("MCCB 3P",5,"#9aa3ab",w/2,100),rect(w/2-9,62,18,6,"#444")]);cage(X+2,yc+38,w-4,z0+78,["1/L1","3/L2","5/L3"]);cage(X+2,yc-55,w-4,z0+78,["2/T1","4/T2","6/T3"]);bx(X+w/2-11,yc-18,z0+82,22,36,16,"#14161A",3,[rect(8,6,6,24,"#F2C200"),txt("ON",4,"#aaa",11,3)]);bx(X+w-16,yc-40,z0+82,10,8,5,"#2F6FDB",3)}
+  else if(t=="dm"){bx(X,bot,z0,w,90,80,"#3C4753",3,[rect(5,24,w-10,11,"#DDE2E8"),txt("DISJUNTOR-MOTOR",3.4,"#223",w/2,29.5),txt(L,7,"#F2C200",w/2,80),g=>{g.strokeStyle="#cfd5db";g.lineWidth=.9;g.beginPath();g.arc(w/2,55,17,Math.PI*.8,Math.PI*2.2);g.stroke();g.fillStyle="#fff";g.font="600 4px -apple-system,Helvetica,Arial,sans-serif";g.textAlign="center";g.fillText("I",w/2+18,52);g.fillText("O",w/2-18,52)}]);cage(X+1,top-17,w-2,z0+76,["1/L1","3/L2","5/L3"]);cage(X+1,bot,w-2,z0+76,["2/T1","4/T2","6/T3"]);bx(X+w/2-12,yc-12,z0+80,24,24,16,"#1F5BB5",3,[circ(12,12,10.5,"#2F75E0"),rect(10.8,1.2,2.4,9,"#fff"),circ(12,12,2.4,"#164a96")])}
+  else if(t=="cont3"){bx(X,bot,z0,w,90,84,"#30343A",3,[rect(4,26,w-24,38,"#E9EEF3"),txt("CONTATOR",3.8,"#1b2a3a",(w-24)/2+4,32),txt(L,8.5,"#0B5CAD",(w-24)/2+4,45),txt("AC-3",3.6,"#334",(w-24)/2+4,55),rect(0,0,w,3,"#44494F")]);cage(X+1,top-17,w-2,z0+80,["1/L1","3/L2","5/L3"]);cage(X+1,bot,w-2,z0+80,["2/T1","4/T2","6/T3"]);bx(X+w/2-5,yc-30,z0+84,10,12,6,"#C7CCD1",3,[rect(3,3,4,6,"#7a8088")]);bx(X+w-20,yc+2,z0+84,16,22,8,"#4A4F56",3,[txt("13",3.8,"#fff",5,5),txt("14",3.8,"#fff",11,5),txt("NA",3.6,"#8fd0ff",8,16)])}
+  else if(t=="rt"){bx(X,bot,z0,w,90,76,"#566170",3,[rect(5,24,w-10,20,"#DDE2E8"),txt("RELÉ TÉRMICO",3.6,"#223",w/2,29),txt(L,6.6,"#0B5CAD",w/2,38),txt("95 96 97 98",3.4,"#dde",w/2,52)]);cage(X+1,top-17,w-2,z0+72,["1/L1","3/L2","5/L3"]);cage(X+1,bot,w-2,z0+72,["2/T1","4/T2","6/T3"]);bx(X+w/2-12,yc-14,z0+76,24,24,12,"#E3E7EB",3,[circ(12,12,10,"#F8F9FA"),g=>{g.strokeStyle="#334";g.lineWidth=.6;for(let a=-2.3;a<=2.3;a+=.46){g.beginPath();g.moveTo(12+Math.sin(a)*8,12-Math.cos(a)*8);g.lineTo(12+Math.sin(a)*10,12-Math.cos(a)*10);g.stroke()}g.strokeStyle="#C0392B";g.lineWidth=1.4;g.beginPath();g.moveTo(12,12);g.lineTo(12+Math.sin(.6)*8,12-Math.cos(.6)*8);g.stroke()}]);bx(X+5,yc-27,z0+76,13,8,6,"#2F6FDB",3,[txt("RESET",3.2,"#fff",6.5,4)]);bx(X+w-18,yc-27,z0+76,13,8,6,"#C0392B",3,[txt("TEST",3.2,"#fff",6.5,4)])}
+  else if(t=="rimp"||t=="tmp"||t=="min"){const nm=t=="rimp"?"IMP":t=="tmp"?"TMP":"MIN";bx(X,bot,z0,w,90,62,"#DCE3EA",3,[rect(0,0,w,13,"#C3CBD3"),rect(0,77,w,13,"#C3CBD3"),scr(w/2,6.5),scr(w/2,83.5),txt(nm,5,"#223",w/2,22),circ(w/2,38,5,"#F4F4F4"),g=>{g.strokeStyle="#2F6FDB";g.lineWidth=1;g.beginPath();g.moveTo(w/2,38);g.lineTo(w/2+3,34);g.stroke()},rect(w/2-4,50,8,3,"#7BD88F"),txt(t=="tmp"?"0,1-10 s":t=="min"?"1-10 min":"A1 A2",3,"#445",w/2,63)]);bx(X+w/2-5,top-62,z0+62,10,10,5,"#2F6FDB",3)}
+  else if(t=="crep"){bx(X,bot,z0,w,90,62,"#E4E8EC",3,[rect(0,0,w,13,"#C9D0D7"),rect(0,77,w,13,"#C9D0D7"),scr(9,6.5),scr(w-9,6.5),scr(9,83.5),scr(w-9,83.5),circ(w/2,28,9,"#F4D35E"),circ(w/2,28,5,"#E0B520"),txt("CREPUSCULAR",3.6,"#223",w/2,48),txt("LUX",3.8,"#445",w/2,58)]);bx(X+w/2-5,top-72,z0+62,10,10,5,"#2F6FDB",3)}
+  else if(t=="fonte"){const d=[rect(0,0,w,14,"#454E5A"),rect(0,76,w,14,"#454E5A"),rect(6,26,w-12,34,"#3D454F"),txt("24 Vcc",7,"#fff",w/2,36),txt(L,6.5,"#bfe",w/2,48),circ(w-9,66,3.2,"#3CD070"),txt("DC OK",3.8,"#bfe",w-9,73),circ(9,66,3,"#caa")];["L","N","PE"].forEach((l,k)=>d.push(txt(l,3.8,"#fff",w*(k+.5)/3,3),scr(w*(k+.5)/3,9)));["+V","+V","-V","-V"].forEach((l,k)=>d.push(scr(w*(k+.5)/4,80),txt(l,3.8,"#fff",w*(k+.5)/4,86)));bx(X,bot,z0,w,90,66,"#59636F",3,d)}
+  else if(t=="med"){bx(X,bot,z0,w,90,62,"#EEF0F2",3,[rect(0,0,w,13,"#D2D7DC"),rect(0,77,w,13,"#D2D7DC"),scr(10,6.5),scr(w-10,6.5),scr(10,83.5),scr(w-10,83.5),rect(6,20,w-12,26,"#1F2D22"),txt("000123.4",8.5,"#6CFF8A",w/2,30),txt("kWh",4.5,"#6CFF8A",w/2,40),txt("MEDIDOR DE ENERGIA",3.6,"#223",w/2,54),rect(8,60,7,4,"#555"),rect(w-15,60,7,4,"#555"),circ(w/2,62,2,"#E0392B")])}
   else if(t=="bn"||t=="bt"){const hl=Math.max(2,Math.round(num(c.a))||12),d=[txt(c.t=="bn"?"N":"PE",7,"#fff",w/2,9)];if(c.t=="bt")d.push(rect(0,22,w,5,"#E8D03A"));for(let k=0;k<hl;k++)d.push(scr(4+(w-8)*(k+.5)/hl,c.t=="bt"?30:20));bx(X,yc-18,z0,w,36,24,c.t=="bn"?"#2C6FD1":"#3FA34D",3,d);
    if(fio)for(let k=0;k<Math.min(hl,5);k++){const px=X+4+(w-8)*((k*2+1)/(Math.min(hl,5)*2));wl([[px,yc+18,z0+24],[px,dTop-40,z0+24]],c.t=="bn"?"#3C8DDE":"#3FA34D",2.4)}}
+  else if(t=="borne"){const nb=Math.max(2,Math.round(num(c.a))||10),bw=(w-2)/nb;for(let k=0;k<nb;k++)bx(X+1+k*bw,yc-24,z0,bw-.4,48,38,k>=nb-2?"#2F6FB5":"#C9CED3",3,[rect(0,0,bw,9,"#E3E6E9"),scr(bw/2,5.5),txt(String(k+1),3,"#222",bw/2,36)]);bx(X,yc-26,z0,1,52,40,"#7A828A",3);bx(X+w-1,yc-26,z0,1,52,40,"#7A828A",3)}
+  else if(t=="rint"){bx(X,bot,z0,w,50,40,"#D9DDE2",3,[rect(0,0,w,10,"#C3CAD1"),scr(w/2,5),txt("A1 A2",3.4,"#223",w/2,40)]);bx(X+1,bot+48,z0+4,w-2,40,34,"#2A4B7C",3,[circ(w/2,12,3.2,"#3CD070"),txt("24V",4,"#cfe",w/2,24),txt("11 12 14",3.2,"#9bd",w/2,33)])}
   else{bx(X,bot,z0,w,90,40,"#E9EBEB",3,[rect(1,1,w-2,88,"#E1E4E4")])}
   return{X,w,z:z0}};
  q.rows.forEach((row,r)=>{const dTop=H/2-15-r*150,yc=dTop-95,top=yc+45;let off=0,first=1e9,last=-1e9;
@@ -705,38 +709,40 @@ function qDraw(q,cv,o){o=o||{};const g=cv.getContext("2d"),w=cv.width,h=cv.heigh
   else if(it.k=="w"){g.save();g.lineCap="round";g.lineJoin="round";g.strokeStyle=it.col;g.lineWidth=Math.max(1,it.wd*s);g.beginPath();it.pts.forEach((p,i)=>{const q2=Sx(...p);i?g.lineTo(q2[0],q2[1]):g.moveTo(q2[0],q2[1])});g.stroke();g.restore()}
   else{const pts=it.pts.map(v=>Sx(...v));poly(pts,it.col,"rgba(0,0,0,.3)")}}
  if(o.sel){const r=sc.rects.find(z=>z.r==o.sel.r&&z.i==o.sel.i);if(r){const pts=[[r.x,r.y+r.h,r.z],[r.x+r.w,r.y+r.h,r.z],[r.x+r.w,r.y,r.z],[r.x,r.y,r.z]].map(v=>Sx(...v));g.save();g.strokeStyle="#F5B700";g.lineWidth=Math.max(2,s*1.4);g.lineJoin="round";g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.stroke();g.restore()}}}
-function qExport(q){const W=1400,H3=860,it=qItems(q),rl=Math.ceil(it.length/2),lh=84+rl*42,cv=document.createElement("canvas");cv.width=W;cv.height=90+H3+lh;const g=cv.getContext("2d");
+function qExport(q){if(q.est=="diag")return dgExport(q);const W=1400,H3=860,it=qItems(q),rl=Math.ceil(it.length/2),lh=84+rl*42,cv=document.createElement("canvas");cv.width=W;cv.height=90+H3+lh;const g=cv.getContext("2d");
  g.fillStyle="#fff";g.fillRect(0,0,W,cv.height);const c3=document.createElement("canvas");c3.width=W;c3.height=H3;qDraw(q,c3,{cam:{yaw:-20,pitch:13,zoom:1}});g.drawImage(c3,0,80);
  const cl=cli(q.cli);g.fillStyle="#12263A";g.textBaseline="alphabetic";g.textAlign="left";g.font="700 34px -apple-system,Helvetica,Arial,sans-serif";g.fillText(q.nome||"Quadro elétrico",30,48);
  g.font="400 20px -apple-system,Helvetica,Arial,sans-serif";g.fillStyle="#5C6877";g.fillText((cl?cl.nome+" · ":"")+q.rows.length+" linha(s) de "+q.mods+" módulos · ilustração sujeita a ajustes na montagem",30,74);
  g.fillStyle="#12263A";g.font="700 22px -apple-system,Helvetica,Arial,sans-serif";g.fillText("Legenda",30,80+H3+34);g.font="400 22px -apple-system,Helvetica,Arial,sans-serif";
  it.forEach((e,k)=>{const col=k%2,row=Math.floor(k/2),x=30+col*680,y=80+H3+78+row*42;g.fillStyle="#12263A";g.beginPath();g.arc(x+15,y-8,15,0,6.2832);g.fill();g.fillStyle="#fff";g.font="700 17px -apple-system,Helvetica,Arial,sans-serif";g.textAlign="center";g.fillText(String(e.n),x+15,y-2);
-  g.textAlign="left";g.fillStyle="#17263A";g.font="400 22px -apple-system,Helvetica,Arial,sans-serif";let tx=(e.c.n?e.c.n+" — ":"")+qNome(e.c);while(g.measureText(tx).width>615&&tx.length>8)tx=tx.slice(0,-2);g.fillText(tx,x+42,y)});
+  g.textAlign="left";g.fillStyle="#17263A";g.font="400 22px -apple-system,Helvetica,Arial,sans-serif";let tx=(e.c.n?e.c.n+" — ":"")+qShort(e.c);while(g.measureText(tx).width>615&&tx.length>8)tx=tx.slice(0,-2);g.fillText(tx,x+42,y)});
  return cv}
 /* ===== Simulador de quadros: tela, anexos e materiais ===== */
 let QCAM={yaw:-22,pitch:15,zoom:1},SELQ=null;
 const qCur=()=>S.quadros.find(x=>x.id==view.id);
 const qIt=(t,n,a,c)=>({t,n:n||"",a:a!=null?a:(QD0[t]||{}).a,c:c!=null?c:(QD0[t]||{}).c});
 const QP={
- res1:{nome:"Residencial monofásico (12 circuitos)",mods:18,rows:[{pente:1,it:[qIt("mcb2","Geral","63"),qIt("dps2","DPS"),qIt("idr2","DR 30 mA","40"),qIt("mcb1","Iluminação social","10"),qIt("mcb1","Iluminação íntima","10"),qIt("mcb1","Tomadas sala","16"),qIt("mcb1","Tomadas quartos","16"),qIt("mcb1","Tomadas cozinha","20")]},{pente:1,it:[qIt("mcb2","Chuveiro","40"),qIt("mcb1","Ar-condicionado","20"),qIt("mcb1","Geladeira","16"),qIt("bn","Neutro"),qIt("bt","Terra")]}]},
- com3:{nome:"Comercial trifásico",mods:24,rows:[{pente:0,it:[qIt("mccb3","Geral","100"),qIt("dps4","DPS"),qIt("idr4","DR geral","63")]},{pente:3,it:[qIt("mcb3","Ar-condicionado","32"),qIt("mcb3","Compressor","25"),qIt("mcb1","Iluminação 1","10"),qIt("mcb1","Iluminação 2","10"),qIt("mcb1","Tomadas 1","20"),qIt("mcb1","Tomadas 2","20"),qIt("mcb1","Tomadas 3","20"),qIt("mcb1","Reserva","16"),qIt("bn","Neutro"),qIt("bt","Terra")]}]},
- mot:{nome:"Comando de motor",mods:18,rows:[{pente:0,it:[qIt("sec3","Geral","63"),qIt("dm","Motor 1","6,3"),qIt("cont3","K1","9"),qIt("rt","RT1","6,3"),qIt("fonte","Fonte","5"),qIt("tmp","Temporizador")]},{pente:0,it:[qIt("rimp","Impulso"),qIt("min","Minuteria"),qIt("crep","Fotocélula"),qIt("med","Medidor"),qIt("bn","Neutro","7"),qIt("bt","Terra","7")]}]},
- vazio:{nome:"Quadro em branco",mods:18,rows:[{pente:0,it:[]}]}};
-const qUsed=(q,r)=>r.it.reduce((a,c)=>a+qMod(c),0);
+ res1:{nome:"Residencial monofásico",est:"diag",sis:1,vt:"220",mods:12,rows:[{pente:0,it:[qIt("mcb1","Geral","63"),qIt("dps1","DPS"),qIt("idr2","DR 30 mA","40"),qIt("mcb1","Iluminação","10"),qIt("mcb1","Tomadas sala","20"),qIt("mcb1","Tomadas quartos","20"),qIt("mcb1","Tomadas cozinha","20"),qIt("mcb1","Chuveiro","32"),qIt("mcb1","Ar-condicionado","20")]}]},
+ res2:{nome:"Residencial bifásico",est:"diag",sis:2,vt:"220",mods:12,rows:[{pente:0,it:[qIt("mcb2","Geral","63"),qIt("dps2","DPS"),qIt("idr4","DR 30 mA","40")]},{pente:0,it:[qIt("mcb2","Chuveiro","40"),qIt("mcb2","Ar-condicionado","25"),qIt("mcb1","Iluminação","10"),qIt("mcb1","Tomadas sala","20"),qIt("mcb1","Tomadas cozinha","20"),qIt("mcb1","Tomadas quartos","20")]}]},
+ pred3:{nome:"Predial ou comercial trifásico",est:"diag",sis:3,vt:"380",mods:18,rows:[{pente:0,it:[qIt("mcb3","Geral","63"),qIt("dps4","DPS"),qIt("idr4","DR 30 mA","63")]},{pente:0,it:[qIt("mcb3","Ar-condicionado","32"),qIt("mcb3","Bomba","25"),qIt("mcb1","Iluminação","10"),qIt("mcb1","Tomadas 1","20"),qIt("mcb1","Tomadas 2","20"),qIt("mcb1","Tomadas 3","20")]}]},
+ mot:{nome:"Comando de motor (industrial, 3D)",est:"3d",mods:18,rows:[{pente:0,it:[qIt("sec3","Geral","63"),qIt("dm","Motor 1","6,3"),qIt("cont3","K1","9"),qIt("rt","RT1","6,3"),qIt("fonte","Fonte","5"),qIt("tmp","Temporizador")]},{pente:0,it:[qIt("rimp","Impulso"),qIt("min","Minuteria"),qIt("crep","Fotocélula"),qIt("med","Medidor"),qIt("bn","Neutro","7"),qIt("bt","Terra","7")]}]},
+ vazio:{nome:"Quadro em branco (diagrama)",est:"diag",sis:1,vt:"220",mods:12,rows:[{pente:0,it:[]}]},
+ vazio3d:{nome:"Quadro em branco (3D)",est:"3d",mods:18,rows:[{pente:0,it:[]}]}};
+const qUsed=(q,r)=>r.it.reduce((a,c)=>a+(q.est=="diag"&&(c.t=="bn"||c.t=="bt")?0:qMod(c)),0);
 function lsQd(){return tp("Quadros elétricos 3D",`<button class="pri" onclick="qNew()">+ Novo quadro</button>`)+`<p class="note" style="margin-top:-6px">Monte o quadro do cliente com os componentes em 3D e gere a ilustração e a lista de materiais.</p>`+(S.quadros.length?`<div class="tbl">${S.quadros.slice().reverse().map(q=>`<div class="tr" style="--cols:1fr 130px 90px" onclick="go('qd',{t:'qd',id:'${q.id}'})"><b>${esc(q.nome)}</b><span class="hm">${esc(cli(q.cli)?.nome||"Sem cliente")}</span><span class="r">${qItems(q).length} comp.</span></div>`).join("")}</div>`:`<p class="emp">Nenhum quadro ainda. Toque em Novo quadro.</p>`)}
 function qNew(){ovOpen(`<h3 style="margin-top:0">Novo quadro</h3><p class="note">Comece de um modelo e ajuste os componentes.</p>${Object.keys(QP).map(k=>`<button class="sec blk" style="text-align:left" onclick="qCreate('${k}')">${QP[k].nome}</button>`).join("")}<button class="sec blk" onclick="ovClose()">Cancelar</button>`)}
-function qCreate(k){const p=QP[k],q={id:uid(),nome:k=="vazio"?"Quadro "+(S.quadros.length+1):p.nome,cli:"",mods:p.mods,cor:"cinza",porta:"sem",fio:true,rows:JSON.parse(JSON.stringify(p.rows))};S.quadros.push(q);SELQ=null;save();ovClose();go("qd",{t:"qd",id:q.id})}
+function qCreate(k){const p=QP[k],q={id:uid(),nome:/^vazio/.test(k)?"Quadro "+(S.quadros.length+1):p.nome,cli:"",est:p.est||"diag",sis:p.sis||1,vt:p.vt||"220",mods:p.mods,cor:"cinza",porta:"sem",fio:true,rows:JSON.parse(JSON.stringify(p.rows))};S.quadros.push(q);SELQ=null;save();ovClose();go("qd",{t:"qd",id:q.id})}
 function edQd(){const q=qCur();if(!q)return lsQd();let cnt=0;
  const sel=(on,o,v)=>`<select onchange="${on}">${o.map(x=>`<option value="${x[0]}" ${String(v)==String(x[0])?"selected":""}>${x[1]}</option>`).join("")}</select>`;
  const rowsH=q.rows.map((r,ri)=>{const u=qUsed(q,r);return`<div class="panel"><div class="sub"><b>Linha ${ri+1}</b><span style="color:var(--${u>q.mods?"bad":"mut"})">${u} de ${q.mods} módulos${u>q.mods?" · excede":""}</span></div>
-<label>Barramento pente (fases)${sel(`qRow(${ri},'pente',this.value)`,[[0,"Sem pente"],[1,"Monofásico (1 fase)"],[2,"Bifásico (2 fases)"],[3,"Trifásico (3 fases)"]],r.pente||0)}</label>
+${q.est=="diag"?"":`<label>Barramento pente (fases)${sel(`qRow(${ri},'pente',this.value)`,[[0,"Sem pente"],[1,"Monofásico (1 fase)"],[2,"Bifásico (2 fases)"],[3,"Trifásico (3 fases)"]],r.pente||0)}</label>`}
 ${r.it.map((c,i)=>{cnt++;const on=SELQ&&SELQ.r==ri&&SELQ.i==i;return`<div class="sub" style="font-weight:400;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap;gap:6px${on?";background:var(--soft)":""}"><span onclick="qSel(${ri},${i})" style="cursor:pointer;flex:1;min-width:150px"><b>${cnt}</b> ${esc(c.n||"Sem nome")}<br><span class="note">${esc(qNome(c))} · ${qMod(c)} mód.</span></span><span style="display:flex;gap:4px;align-items:center"><button class="sec" style="padding:6px 10px" onclick="qMove(${ri},${i},-1)" aria-label="Mover para a esquerda">◀</button><button class="sec" style="padding:6px 10px" onclick="qMove(${ri},${i},1)" aria-label="Mover para a direita">▶</button><button class="sec" style="padding:6px 10px" onclick="qEdit(${ri},${i})">Editar</button><button class="x" onclick="qDel(${ri},${i})" aria-label="Remover">✕</button></span></div>`}).join("")}
 <button class="sec blk" onclick="qPick(${ri})">+ Componente</button>${q.rows.length>1?`<button class="x" onclick="qDelRow(${ri})">Remover esta linha</button>`:""}</div>`}).join("");
  const bom=qBom(q);
  return tp(esc(q.nome),`<button class="sec" onclick="go('qd')">Voltar à lista</button>`)+`<div class="panel" style="padding:8px"><canvas id="qcv" aria-label="Ilustração 3D do quadro elétrico"></canvas>
-<div class="fg" style="margin-top:8px"><label>Giro<input type="range" id="qy" min="-45" max="45" value="${QCAM.yaw}" oninput="qCam('yaw',this.value)"></label><label>Inclinação<input type="range" id="qp" min="0" max="50" value="${QCAM.pitch}" oninput="qCam('pitch',this.value)"></label><label>Zoom<input type="range" id="qz" min="60" max="170" value="${Math.round(QCAM.zoom*100)}" oninput="qCam('zoom',this.value/100)"></label><div style="display:flex;gap:6px;align-items:end"><button class="sec" onclick="qView(0,0)">Frontal</button><button class="sec" onclick="qView(-22,15)">3D</button></div></div></div>
+${q.est=="diag"?"":`<div class="fg" style="margin-top:8px"><label>Giro<input type="range" id="qy" min="-45" max="45" value="${QCAM.yaw}" oninput="qCam('yaw',this.value)"></label><label>Inclinação<input type="range" id="qp" min="0" max="50" value="${QCAM.pitch}" oninput="qCam('pitch',this.value)"></label><label>Zoom<input type="range" id="qz" min="60" max="170" value="${Math.round(QCAM.zoom*100)}" oninput="qCam('zoom',this.value/100)"></label><div style="display:flex;gap:6px;align-items:end"><button class="sec" onclick="qView(0,0)">Frontal</button><button class="sec" onclick="qView(-22,15)">3D</button></div></div>`}</div>
 <div class="cols"><div>${rowsH}${q.rows.length<4?`<button class="sec blk" onclick="qAddRow()">+ Linha de trilho DIN</button>`:""}</div><aside>
-<div class="panel fg"><label class="w">Nome do quadro<input value="${esc(q.nome)}" oninput="qCur().nome=this.value;save()"></label><label class="w">Cliente${sel("qSet('cli',this.value)",[["","Sem cliente"]].concat(S.clientes.map(c=>[c.id,c.nome])),q.cli)}</label><label>Módulos por linha${sel("qSet('mods',this.value)",[12,18,24,36,48].map(x=>[x,x]),q.mods)}</label><label>Caixa${sel("qSet('cor',this.value)",[["cinza","Metálica cinza"],["branco","Plástico branco"]],q.cor)}</label><label>Porta${sel("qSet('porta',this.value)",[["sem","Sem porta"],["aberta","Aberta"]],q.porta)}</label><label>Fiação${sel("qSet('fio',this.value)",[["1","Mostrar"],["0","Ocultar"]],q.fio===false?"0":"1")}</label></div>
+<div class="panel fg"><label class="w">Nome do quadro<input value="${esc(q.nome)}" oninput="qCur().nome=this.value;save()"></label><label class="w">Cliente${sel("qSet('cli',this.value)",[["","Sem cliente"]].concat(S.clientes.map(c=>[c.id,c.nome])),q.cli)}</label><label class="w">Formato da ilustração${sel("qSet('est',this.value)",[["diag","Diagrama de ligação (frontal)"],["3d","3D"]],q.est||"3d")}</label><label>Módulos por linha${sel("qSet('mods',this.value)",[12,18,24,36,48].map(x=>[x,x]),q.mods)}</label>${q.est=="diag"?`<label>Sistema${sel("qSet('sis',this.value)",[[1,"Monofásico"],[2,"Bifásico"],[3,"Trifásico"]],q.sis||1)}</label><label>Tensão (V)${sel("qSet('vt',this.value)",[127,220,380].map(x=>[x,x]),q.vt||220)}</label>`:`<label>Caixa${sel("qSet('cor',this.value)",[["cinza","Metálica cinza"],["branco","Plástico branco"]],q.cor)}</label><label>Porta${sel("qSet('porta',this.value)",[["sem","Sem porta"],["aberta","Aberta"]],q.porta)}</label><label>Fiação${sel("qSet('fio',this.value)",[["1","Mostrar"],["0","Ocultar"]],q.fio===false?"0":"1")}</label>`}</div>
 <div class="panel"><b>Lista de materiais</b>${bom.map(x=>`<div class="sub" style="font-weight:400;padding:5px 0;border-top:1px solid var(--line);align-items:flex-start"><span style="flex:1">${esc(x[0])}</span><b>${x[1]}</b></div>`).join("")}</div>
 <button class="pri blk" onclick="qSave()">Salvar imagem (PNG)</button><button class="sec blk" onclick="qAnexOpen('a')">Anexar ao orçamento</button><button class="sec blk" onclick="qAnexOpen('m')">Adicionar materiais ao orçamento</button><button class="x" onclick="del('quadros','${q.id}',()=>go('qd'))">Excluir quadro</button>
 <p class="note">Ilustração de referência. Dimensões e posições reais dependem dos componentes escolhidos e da caixa do fabricante.</p></aside></div>`}
@@ -751,7 +757,7 @@ function qDelRow(ri){const q=qCur(),n=q.rows[ri].it.length;if(!n){q.rows.splice(
 function qDelRowOk(ri){qCur().rows.splice(ri,1);SELQ=null;ovClose();save();render()}
 function qPick(ri){const G=["Proteção","Comando","Medição e alimentação","Distribuição"],wd=t=>t=="bn"||t=="bt"?"4 a 9":t=="res"?"1 a 6":QC[t][2];
  ovOpen(`<h3 style="margin-top:0">Adicionar componente</h3>${G.map(g=>`<h3>${g}</h3>${Object.keys(QC).filter(t=>QC[t][1]==g).map(t=>`<button class="sec blk" style="text-align:left" onclick="qAdd(${ri},'${t}')">${QC[t][0]} <span class="note">· ${wd(t)} mód.</span></button>`).join("")}`).join("")}<button class="sec blk" onclick="ovClose()">Cancelar</button>`)}
-function qAdd(ri,t){const q=qCur(),row=q.rows[ri],c=qIt(t);if(qUsed(q,row)+qMod(c)>q.mods)return toast("Sem espaço nesta linha. Use outra linha ou aumente os módulos.");row.it.push(c);SELQ={r:ri,i:row.it.length-1};save();ovClose();render()}
+function qAdd(ri,t){const q=qCur(),row=q.rows[ri],c=qIt(t);if(qUsed(q,row)+(q.est=="diag"&&(t=="bn"||t=="bt")?0:qMod(c))>q.mods)return toast("Sem espaço nesta linha. Use outra linha ou aumente os módulos.");row.it.push(c);SELQ={r:ri,i:row.it.length-1};save();ovClose();render()}
 function qMove(ri,i,d){const a=qCur().rows[ri].it,j=i+d;if(j<0||j>=a.length)return;const t=a[i];a[i]=a[j];a[j]=t;SELQ={r:ri,i:j};save();render()}
 function qDel(ri,i){qCur().rows[ri].it.splice(i,1);SELQ=null;save();render()}
 function qEdit(ri,i){const q=qCur(),c=q.rows[ri].it[i],t=c.t,so=(id,o,v)=>`<select id="${id}">${o.map(x=>`<option ${String(x)==String(v)?"selected":""}>${x}</option>`).join("")}</select>`;let f="";
@@ -759,13 +765,15 @@ function qEdit(ri,i){const q=qCur(),c=q.rows[ri].it[i],t=c.t,so=(id,o,v)=>`<sele
  else if(/^idr/.test(t))f=`<label>Sensibilidade (mA)${so("qe3",[10,30,100,300],c.c)}</label><label>Corrente (A)<input id="qe2" inputmode="decimal" value="${esc(c.a)}"></label>`;
  else if(/^dps/.test(t))f=`<label>Classe${so("qe3",["I","II","III","I+II"],c.c)}</label><label>Corrente de descarga (kA)<input id="qe2" inputmode="decimal" value="${esc(c.a)}"></label>`;
  else if(t=="bn"||t=="bt")f=`<label>Número de furos${so("qe2",[7,12,18],c.a)}</label>`;
+ else if(t=="borne")f=`<label>Número de bornes${so("qe2",[5,10,15,20],c.a)}</label>`;
  else if(t=="res")f=`<label>Módulos${so("qe2",[1,2,3,4,5,6],c.a)}</label>`;
  else if(c.a!=null)f=`<label>Corrente ou faixa (A)<input id="qe2" inputmode="decimal" value="${esc(c.a)}"></label>`;
+ if(q.est=="diag"&&(qBr(t)||t=="mccb3"))f+=`<label>Seção do cabo (mm²), opcional<input id="qe5" inputmode="decimal" placeholder="automática" value="${esc(c.s||"")}"></label>`;
  ovOpen(`<h3 style="margin-top:0">${QC[t][0]}</h3><div class="fg"><label class="w">Nome do circuito<input id="qe1" value="${esc(c.n)}" placeholder="Ex.: Tomadas da sala"></label>${f}<label>Linha<select id="qe4">${q.rows.map((r,k)=>`<option value="${k}" ${k==ri?"selected":""}>Linha ${k+1}</option>`).join("")}</select></label></div><button class="pri blk" onclick="qEditOk(${ri},${i})">Salvar</button><button class="sec blk" onclick="ovClose()">Cancelar</button>`)}
-function qEditOk(ri,i){const q=qCur(),c=q.rows[ri].it[i],v=id=>{const e=$("#"+id);return e?e.value.trim():null};c.n=v("qe1")||"";const a=v("qe2"),k=v("qe3");if(a!==null)c.a=a;if(k!==null)c.c=k;
+function qEditOk(ri,i){const q=qCur(),c=q.rows[ri].it[i],v=id=>{const e=$("#"+id);return e?e.value.trim():null};c.n=v("qe1")||"";const a=v("qe2"),k=v("qe3");if(a!==null)c.a=a;if(k!==null)c.c=k;const s5=v("qe5");if(s5!==null)c.s=s5;
  const nr=+v("qe4");if(nr!=ri){const to=q.rows[nr];if(qUsed(q,to)+qMod(c)>q.mods){toast("Sem espaço na linha "+(nr+1)+".");return}q.rows[ri].it.splice(i,1);to.it.push(c);SELQ={r:nr,i:to.it.length-1}}
  ovClose();save();render()}
-function qPaint(){const cv=$("#qcv"),q=qCur();if(!cv||!q)return;const w=Math.max(300,Math.round(cv.clientWidth*(window.devicePixelRatio||1)));cv.width=w;cv.height=Math.round(w*.7);qDraw(q,cv,{sel:SELQ});
+function qPaint(){const cv=$("#qcv"),q=qCur();if(!cv||!q)return;const w=Math.max(300,Math.round(cv.clientWidth*(window.devicePixelRatio||1)));cv.width=w;if(q.est=="diag"){const m=dgModel(q);cv.height=Math.round(w*m.Hp/m.Wp+w*.04);dgRender(q,cv,{sel:SELQ});return}cv.height=Math.round(w*.7);qDraw(q,cv,{sel:SELQ});
  let dx=null,dy=null;cv.onpointerdown=e=>{dx=e.clientX;dy=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(x){}};
  cv.onpointermove=e=>{if(dx===null)return;QCAM.yaw=Math.max(-45,Math.min(45,QCAM.yaw+(e.clientX-dx)*.4));if(e.pointerType=="mouse")QCAM.pitch=Math.max(0,Math.min(50,QCAM.pitch+(e.clientY-dy)*.3));dx=e.clientX;dy=e.clientY;const y=$("#qy"),p=$("#qp");if(y)y.value=QCAM.yaw;if(p)p.value=QCAM.pitch;qDraw(q,cv,{sel:SELQ})};
  cv.onpointerup=cv.onpointercancel=()=>{dx=null}}
@@ -782,6 +790,128 @@ const QIMG={};
 async function prepQuadros(o){if(o.incQuadros===false)return;for(const q of qList(o))QIMG[q.id]=qExport(q).toDataURL("image/jpeg",.88)}
 function qBlocks(o){const B=[];if(o.incQuadros===false)return B;qList(o).forEach(q=>{B.push({k:"sp",n:24});if(QIMG[q.id])B.push({k:"img",src:QIMG[q.id],h:1100,mw:1080});B.push({k:"t",t:"Lista de materiais do quadro",sz:26,b:1},{k:"row",c:["Material","Qtd","",""],b:1,f:"#EEF1F5"});qBom(q).forEach(x=>B.push({k:"row",c:[x[0],String(x[1]),"",""]}))});return B}
 const qTxt=o=>o.incQuadros!==false&&qList(o).length?"\n\n*Quadro elétrico:* "+qList(o).map(q=>q.nome).join(", ")+" (ilustração e lista de materiais no PDF)":"";
+/* ===== Diagrama ilustrado frontal (residencial e predial): fiação colorida, bitolas e barramentos ===== */
+const DM=46,DH=170,dgPh=["#1B1B1B","#E32B2B","#EDEDED"],dgNc="#1DA1E8",dgPc="#19A24A";
+const dgRole=c=>/^sec/.test(c.t)||c.t=="mccb3"||(/^mcb/.test(c.t)&&/geral/i.test(c.n||""))?"G":/^dps/.test(c.t)?"D":/^idr/.test(c.t)?"R":/^mcb/.test(c.t)?"C":"O";
+const dgFmt=s=>String(s).replace(".",",")+" mm²";
+function dgSec(In,pol){const t=AMP["PVC|Cu"],col=pol>=3?6:5,r=t.find(x=>x[0]>=1.5&&x[col]>=In);return r?r[0]:630}
+const dgWd=S=>5+1.4*Math.sqrt(S);
+function dgModel(q){
+ const R=q.rows.length,sis=+q.sis||1,M=q.mods,up=R==1,items=[],hl={n:12,t:12,nn:0,nt:0};let nn=0,gG=0,gD=0,gR=0;
+ q.rows.forEach((row,r)=>{let off=0;row.it.forEach(c=>{nn++;if(c.t=="bn"){hl.n=Math.round(num(c.a))||12;hl.nn=hl.nn||nn;return}if(c.t=="bt"){hl.t=Math.round(num(c.a))||12;hl.nt=hl.nt||nn;return}
+  let role=dgRole(c);if((role=="G"&&gG)||(role=="D"&&gD)||(role=="R"&&gR))role=/^mcb/.test(c.t)?"C":"O";if(role=="G")gG=1;if(role=="D")gD=1;if(role=="R")gR=1;
+  const m=qMod(c);items.push({c,r,n:nn,off,m,w:m*DM,pol:qPol(c.t)||1,role});off+=m})});
+ const G=items.find(e=>e.role=="G"),D=items.find(e=>e.role=="D"),Rr=items.find(e=>e.role=="R");let k=0;
+ items.forEach(e=>{e.cond=[];if(e.role=="C"){e.k=k++;if(e.pol==1)e.cond=["L"+(e.k%sis+1)];else if(sis==1){e.cond=["L1","N"];for(let j=2;j<e.pol;j++)e.cond.push("N")}else for(let j=0;j<e.pol;j++)e.cond.push(j<sis?"L"+((e.k+j)%sis+1):"N")}
+  else if(e.role=="G"||e.role=="D"||e.role=="R")for(let j=0;j<e.pol;j++)e.cond.push(j<sis?"L"+(j+1):"N")});
+ const padL=up?150:190,padR=up?150:130,x0=padL,rowTop=[];let Hp,topZ;
+ const lanes=r=>items.filter(e=>e.r==r&&e.role=="C").reduce((a,e)=>a+e.cond.filter(x=>x!="N").length,0);
+ if(up){const n0=items.filter(e=>e.role=="C").length;topZ=Math.max(170,100+26*n0+60);rowTop.push(topZ);Hp=topZ+DH+210}
+ else{topZ=210;rowTop.push(topZ);for(let r=1;r<R;r++)rowTop.push(rowTop[r-1]+DH+(r==1?160:130+16*lanes(r-1)));Hp=rowTop[R-1]+DH+110+16*lanes(R-1)+90}
+ items.forEach(e=>{e.x=x0+e.off*DM+1;e.y=rowTop[e.r]});
+ return{items,G,D,Rr,sis,R,M,up,hl,Wp:padL+M*DM+padR,Hp,x0,rowTop,rowW:M*DM,lanes}}
+function dgRR(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function dgWire(g,pts,col,wd,f0,f1){g.save();g.lineJoin="round";const P=pts.slice(),path=()=>{g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length-1;i++){const a=P[i-1],b=P[i],c=P[i+1],r=Math.min(14,Math.hypot(b[0]-a[0],b[1]-a[1])/2,Math.hypot(c[0]-b[0],c[1]-b[1])/2);g.arcTo(b[0],b[1],c[0],c[1],r)}g.lineTo(P[P.length-1][0],P[P.length-1][1])};
+ g.strokeStyle="rgba(0,0,0,.38)";g.lineWidth=wd+3;path();g.stroke();g.strokeStyle=col;g.lineWidth=wd;path();g.stroke();if(col!=dgPh[0]){g.strokeStyle="rgba(255,255,255,.25)";g.lineWidth=wd*.28;path();g.stroke()}
+ const fer=(p,q2)=>{const dx=p[0]-q2[0],dy=p[1]-q2[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,cx=p[0]-ux*9,cy=p[1]-uy*9;g.save();g.translate(cx,cy);g.rotate(Math.atan2(uy,ux));g.fillStyle="#222";g.strokeStyle="#000";g.lineWidth=1;dgRR(g,-10,-(wd+4)/2,20,wd+4,3);g.fill();g.stroke();g.fillStyle="rgba(255,255,255,.25)";g.fillRect(-8,-(wd+4)/2+1,14,2);g.restore()};
+ if(f0)fer(P[0],P[1]);if(f1)fer(P[P.length-1],P[P.length-2]);g.restore()}
+function dgLbl(g,t,x,y,rot){g.save();g.translate(x,y);g.rotate(rot||0);g.font="italic 700 11px -apple-system,Helvetica,Arial,sans-serif";g.textAlign="center";g.textBaseline="middle";g.lineWidth=3.2;g.strokeStyle="rgba(0,0,0,.55)";g.strokeText(t,0,0);g.fillStyle="#fff";g.fillText(t,0,0);g.restore()}
+function dgTag(g,n,x,y){g.save();g.fillStyle="#fff";g.strokeStyle="#12263A";g.lineWidth=2;g.beginPath();g.arc(x,y,11,0,6.2832);g.fill();g.stroke();g.fillStyle="#12263A";g.font="700 12px -apple-system,Helvetica,Arial,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(String(n),x,y+.5);g.restore()}
+function dgScrew(g,x,y,r){g.save();const gr=g.createRadialGradient(x-r*.3,y-r*.3,1,x,y,r);gr.addColorStop(0,"#9CB6D1");gr.addColorStop(1,"#3F6489");g.fillStyle=gr;g.strokeStyle="#2B4663";g.lineWidth=1.2;g.beginPath();g.arc(x,y,r,0,6.2832);g.fill();g.stroke();g.strokeStyle="#EAF2FA";g.lineWidth=1.6;g.beginPath();g.moveTo(x-r*.55,y);g.lineTo(x+r*.55,y);g.moveTo(x,y-r*.55);g.lineTo(x,y+r*.55);g.stroke();g.restore()}
+function dgBody(g,e,sel){const c=e.c,x=e.x,y=e.y,w=e.w-2,t=c.t,p=e.pol;g.save();
+ const grad=(a,b)=>{const gr=g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,a);gr.addColorStop(1,b);return gr};
+ if(/^dps/.test(t)){g.fillStyle=grad("#E04038","#C42B24");g.strokeStyle="#8E1D18";g.lineWidth=2;dgRR(g,x,y,w,DH,5);g.fill();g.stroke();
+  for(let j=0;j<p;j++){const cx=x+DM*(j+.5)-1;g.fillStyle="#1B1B1B";g.beginPath();g.arc(cx,y+24,11,0,6.2832);g.fill();g.strokeStyle="#F5A9A5";g.lineWidth=2;g.stroke();g.beginPath();g.arc(cx,y+DH-24,11,0,6.2832);g.fillStyle="#1B1B1B";g.fill();g.stroke();
+   g.fillStyle="#fff";g.fillRect(cx-14,y+58,28,70);g.fillStyle="#D9342C";g.fillRect(cx-14,y+76,28,8);g.fillRect(cx-14,y+96,28,8);g.fillStyle="#2FB34F";g.fillRect(cx-8,y+112,16,9)}
+  g.fillStyle="#fff";g.font="700 9px -apple-system,Helvetica,Arial,sans-serif";g.textAlign="center";g.fillText("DPS",x+w/2,y+50)}
+ else if(t=="mccb3"){g.fillStyle=grad("#3B3F45","#26292E");g.strokeStyle="#111";g.lineWidth=2;dgRR(g,x,y,w,DH,5);g.fill();g.stroke();g.fillStyle="#E3E5E7";dgRR(g,x+8,y+58,w-16,56,3);g.fill();g.fillStyle="#222";g.font="700 13px -apple-system,Helvetica,Arial,sans-serif";g.textAlign="center";g.fillText(qLbl(c),x+w/2,y+82);g.font="600 9px -apple-system,Helvetica,Arial,sans-serif";g.fillText("MCCB 3P",x+w/2,y+100);for(let j=0;j<3;j++){dgScrew(g,x+w*(j+.5)/3,y+24,11);dgScrew(g,x+w*(j+.5)/3,y+DH-24,11)}}
+ else if(["dm","cont3","rt","rimp","tmp","min","crep","fonte","med","res","borne","rint"].indexOf(t)>=0){const col=({dm:"#44505C",cont3:"#3B4046",rt:"#566170",fonte:"#59636F"}[t])||"#DCE2E8",dark=["dm","cont3","rt","fonte"].indexOf(t)>=0;g.fillStyle=grad(col,qSh(col,.85));g.strokeStyle="#6B7076";g.lineWidth=2;dgRR(g,x,y,w,DH,5);g.fill();g.stroke();g.fillStyle=dark?"#fff":"#1d2630";g.font="700 11px -apple-system,Helvetica,Arial,sans-serif";g.textAlign="center";g.fillText(QC[t][0].split(" ")[0].toUpperCase(),x+w/2,y+70);g.font="600 10px -apple-system,Helvetica,Arial,sans-serif";g.fillText(qLbl(c),x+w/2,y+88);if(t!="res"){for(let j=0;j<Math.max(1,Math.min(3,e.m));j++){dgScrew(g,x+w*(j+.5)/Math.max(1,Math.min(3,e.m)),y+24,10);dgScrew(g,x+w*(j+.5)/Math.max(1,Math.min(3,e.m)),y+DH-24,10)}}}
+ else{g.fillStyle=grad("#E6E7E8","#CDCFD1");g.strokeStyle="#9EA1A4";g.lineWidth=2;dgRR(g,x,y,w,DH,5);g.fill();g.stroke();g.strokeStyle="#B9BBBE";g.lineWidth=1;for(let j=1;j<p;j++){g.beginPath();g.moveTo(x+DM*j-1,y+6);g.lineTo(x+DM*j-1,y+DH-6);g.stroke()}
+  for(let j=0;j<p;j++){const cx=x+DM*(j+.5)-1;g.fillStyle="#F1F2F3";g.fillRect(cx-16,y+6,32,40);g.fillRect(cx-16,y+DH-46,32,40);dgScrew(g,cx,y+24,11);dgScrew(g,cx,y+DH-24,11)}
+  const isR=/^idr/.test(t);for(let j=0;j<(isR?1:p);j++){const lw=isR?w-22:DM-20,lx=isR?x+11:x+DM*j+9;g.fillStyle="#6A6F75";dgRR(g,lx,y+66,lw,40,3);g.fill();g.fillStyle="#8B9096";dgRR(g,lx+3,y+80,lw-6,22,2);g.fill();g.fillStyle="#D9DBDE";g.font="600 7px -apple-system,Helvetica,Arial,sans-serif";g.textAlign="center";g.fillText("O - OFF",lx+lw/2,y+74)}
+  if(isR){g.fillStyle="#3B3F44";dgRR(g,x+10,y+50,26,13,2);g.fill();g.fillStyle="#fff";g.font="700 9px -apple-system,Helvetica,Arial,sans-serif";g.fillText("T",x+23,y+57);g.fillStyle="#555";g.font="600 8px -apple-system,Helvetica,Arial,sans-serif";g.fillText("N",x+w-DM/2,y+16)}
+  else if(p>1){g.fillStyle="#5A5F65";g.fillRect(x+DM*.5,y+84,w-DM,7)}
+  g.fillStyle="#555";g.font="600 9px -apple-system,Helvetica,Arial,sans-serif";g.textAlign="center";g.fillText(qLbl(c),isR?x+w*.66:x+w/2,y+58)}
+ if(sel){g.strokeStyle="#F5B700";g.lineWidth=5;dgRR(g,x-5,y-5,w+10,DH+10,8);g.stroke()}
+ dgTag(g,e.n,x+w/2,y+DH-62);g.restore()}
+function dgBarH(g,cx,y,holes,col){const w=holes*14+56,x=cx-w/2;g.save();g.fillStyle=col;g.strokeStyle="rgba(0,0,0,.4)";g.lineWidth=2;dgRR(g,x,y,w,34,7);g.fill();g.stroke();const gr=g.createLinearGradient(0,y+7,0,y+27);gr.addColorStop(0,"#E6C768");gr.addColorStop(1,"#B08A2E");g.fillStyle=gr;g.fillRect(x+26,y+7,w-52,20);for(let k=0;k<holes;k++)dgScrew(g,x+26+(w-52)*(k+.5)/holes,y+17,4.5);g.restore();return{x,y,w,h:34}}
+function dgBarV(g,x,y,holes,col){const h=holes*14+56;g.save();g.fillStyle=col;g.strokeStyle="rgba(0,0,0,.4)";g.lineWidth=2;dgRR(g,x,y,34,h,7);g.fill();g.stroke();const gr=g.createLinearGradient(x+7,0,x+27,0);gr.addColorStop(0,"#E6C768");gr.addColorStop(1,"#B08A2E");g.fillStyle=gr;g.fillRect(x+7,y+26,20,h-52);for(let k=0;k<holes;k++)dgScrew(g,x+17,y+26+(h-52)*(k+.5)/holes,4.5);g.restore();return{x,y,w:34,h}}
+function dgGland(g,x,y,w,h){g.save();g.fillStyle="#F4C20D";g.strokeStyle="#A67F00";g.lineWidth=2;dgRR(g,x,y,w,h,6);g.fill();g.stroke();const gr=g.createLinearGradient(0,y-14,0,y);gr.addColorStop(0,"#E6C768");gr.addColorStop(1,"#A8832A");g.fillStyle=gr;dgRR(g,x+w/2-14,y-14,28,16,4);g.fill();g.stroke();g.restore()}
+function dgStrip(g,x,y,w,h,txt){g.save();g.fillStyle="#DADCDE";g.strokeStyle="#A9ACAF";g.lineWidth=2;dgRR(g,x,y,w,h,4);g.fill();g.stroke();g.fillStyle="#9AA0A5";g.font="italic 700 15px -apple-system,Helvetica,Arial,sans-serif";g.textAlign="left";g.textBaseline="middle";if(txt)g.fillText(txt,x+12,y+h/2+1);g.restore()}
+function dgDraw(g,q,m,ox,oy,s,o){o=o||{};const it=m.items,sis=m.sis,Wp=m.Wp,Hp=m.Hp,x0=m.x0,up=m.up,R=m.R,co=l=>l=="N"?dgNc:l=="PE"?dgPc:dgPh[(+l.slice(1)-1)%3],emp=(S.cfg.empresa||"").toUpperCase();
+ g.save();g.translate(ox,oy);g.scale(s,s);
+ g.shadowColor="rgba(0,0,0,.25)";g.shadowBlur=26;g.shadowOffsetY=10;g.fillStyle="#F6F6F3";dgRR(g,0,0,Wp,Hp,26);g.fill();g.shadowColor="transparent";g.strokeStyle="#C9CBCD";g.lineWidth=10;dgRR(g,5,5,Wp-10,Hp-10,24);g.stroke();g.strokeStyle="#E6E7E8";g.lineWidth=3;dgRR(g,16,16,Wp-32,Hp-32,18);g.stroke();
+ // trilhos
+ for(let r=0;r<R;r++){const y=m.rowTop[r]+DH/2-17;g.fillStyle="#B5BAC0";g.fillRect(x0-18,y,m.rowW+36,34);g.fillStyle="#979CA3";g.fillRect(x0-18,y+13,m.rowW+36,8)}
+ const strips=[],W=[],ex=[];const Cs=r=>it.filter(e=>e.r==r&&e.role=="C");
+ const tT=(e,j)=>[e.x+DM*(j+.5)-1,e.y+24],tB=(e,j)=>[e.x+DM*(j+.5)-1,e.y+DH-24];
+ const ws=(pts,col,S2,f0,f1,lab)=>W.push({pts,col,wd:dgWd(S2),f0,f1,lab,S:S2});
+ const G=m.G,D=m.D,Rr=m.Rr,entry=G||D||Rr,inA=G?G.c.a:Rr?Rr.c.a:60,Sf=num(G&&G.c.s)||dgSec(num(inA)||63,2),Spe=peMin(Sf);
+ // barras
+ let bN,bP;const nh=m.hl.n,th=m.hl.t;
+ if(up){const by=m.rowTop[0]-70,bh=Math.max(nh,th)*14+56;bP=dgBarV(g,56,by,th,"#2E9B4B");bN=dgBarV(g,Wp-90,by,nh,"#2E7FC9")}
+ else{bN=dgBarH(g,Wp/2+20,52,nh,"#2E7FC9");bP=dgBarH(g,Wp/2+20,Hp-78,th,"#2E9B4B")}
+ // glands e entradas
+ let gl;if(up){gl={x:x0-12,y:Hp-64,w:150,h:26};dgGland(g,gl.x,gl.y,gl.w,gl.h)}else{gl={x:44,y:14,w:150,h:26};dgGland(g,gl.x,gl.y,gl.w,gl.h);for(let r=1;r<R;r++){const cn=m.lanes(r);if(cn)dgGland(g,Wp-44,m.rowTop[r]+DH+36,28,16*(cn-1)+22)}}
+ // componentes
+ it.forEach(e=>dgBody(g,e,o.sel&&o.sel.r==e.r&&o.sel.i==e.i));
+ if(m.hl.nn)dgTag(g,m.hl.nn,bN.x+bN.w/2,bN.y+bN.h+16);if(m.hl.nt)dgTag(g,m.hl.nt,bP.x+bP.w/2,bP.y+bP.h+16);
+ // pentes (strips)
+ for(let r=0;r<R;r++){const cs=Cs(r);if(!cs.length)continue;const xa=cs[0].x-1,xb=cs[cs.length-1].x+cs[cs.length-1].w-1,top=(r==0&&up)||(r==0&&!Rr&&false);const below=(r==0);
+  const sy=below?m.rowTop[r]+DH+6:m.rowTop[r]-40;dgStrip(g,xa,sy,xb-xa,30,emp);strips.push({r,xa,xb,sy,below});
+  cs.forEach(e=>{for(let j=0;j<e.pol;j++){const px=tT(e,j)[0],py=below?m.rowTop[r]+DH-24:m.rowTop[r]+24;g.fillStyle="#C97B2A";g.fillRect(px-4,below?sy-14:sy+30,8,below?14:14);const l=e.cond[j];if(l&&l!="N"){g.fillStyle="#7E8489";g.font="700 9px -apple-system,Helvetica,Arial,sans-serif";g.textAlign="center";g.fillText(l,px,sy+(below?39:-5))}}})}
+ // alimentação, jumpers, DPS, DR
+ const feedC=[];for(let j=0;j<sis;j++)feedC.push("L"+(j+1));
+ if(entry){
+  const nE=entry.pol;
+  if(up){const base=gl.y;feedC.forEach((l,j)=>{if(j>=nE)return;const sx=gl.x+18+14*j,t=tB(entry,j);ws([[sx,base],[sx,t[1]+46-8*j],[t[0],t[1]+46-8*j],[t[0],t[1]]],co(l),Sf,false,true,{t:dgFmt(Sf),x:sx,y:base-26,r:-1.5708})})}
+  else{feedC.forEach((l,j)=>{if(j>=nE)return;const lx=52+16*j,t=tB(entry,j),yj=m.rowTop[0]+DH+30+9*j;ws([[lx,gl.y+gl.h],[lx,yj],[t[0],yj],[t[0],t[1]]],co(l),Sf,false,true,{t:dgFmt(Sf),x:lx,y:m.rowTop[0]-40,r:-1.5708})})}
+  // jumpers no topo
+  if(G)G.cond.forEach((l,j)=>{if(l=="N")return;let h=0;[D,Rr].forEach(T=>{if(!T||j>=T.pol)return;h++;const a=tT(G,j),b=tT(T,j),hop=26+13*j+16*h;ws([[a[0],a[1]],[a[0],a[1]-hop],[b[0],a[1]-hop],[b[0],b[1]]],co(l),Sf,true,true)})});
+  else if(entry!==Rr&&entry&&Rr)entry.cond.forEach((l,j)=>{if(l=="N"||j>=Rr.pol)return;const a=tT(entry,j),b=tT(Rr,j),hop=36+13*j;ws([[a[0],a[1]],[a[0],a[1]-hop],[b[0],a[1]-hop],[b[0],b[1]]],co(l),Sf,true,true)});
+ }
+ // DPS -> PE
+ if(D){const Sd=num(D.c.s)||6;D.cond.forEach((l,j)=>{const t=tB(D,j);const dy=m.rowTop[0]+DH+62+10*j;
+  if(up)ws([[t[0],t[1]],[t[0],dy],[bP.x+34+14+4*j,dy],[bP.x+34+14+4*j,bP.y+bP.h-8-10*j],[bP.x+34,bP.y+bP.h-8-10*j]],dgPc,Sd,true,true,j==0?{t:dgFmt(Sd),x:t[0]-18,y:dy+13,r:0}:null);
+  else ws([[t[0],t[1]],[t[0],dy+6*j],[26+10*j,dy+6*j],[26+10*j,bP.y+17],[bP.x,bP.y+17]],dgPc,Sd,true,true,j==0?{t:dgFmt(Sd),x:26+10*j,y:(dy+bP.y)/2,r:-1.5708}:null)})}
+ // PE da alimentação
+ if(up)ws([[gl.x+18+14*(sis+1),gl.y],[gl.x+18+14*(sis+1),gl.y-22],[bP.x+17,gl.y-22],[bP.x+17,bP.y+bP.h]],dgPc,Spe,false,true,{t:dgFmt(Spe),x:bP.x+17,y:gl.y-60,r:-1.5708});
+ else ws([[gl.x+18+16*(sis+1),gl.y+gl.h],[gl.x+18+16*(sis+1),Hp-110],[bP.x-24,Hp-110],[bP.x-24,bP.y+17],[bP.x,bP.y+17]],dgPc,Spe,false,true,{t:dgFmt(Spe),x:gl.x+18+16*(sis+1),y:Hp-300,r:-1.5708});
+ // neutro
+ const Sn=Sf;if(Rr){const nj=Rr.cond.indexOf("N");
+  if(nj>=0){const tt=tT(Rr,nj),tb=tB(Rr,nj);
+   if(up){const lane=x0-36;ws([[gl.x+18+14*sis,gl.y],[gl.x+18+14*sis,gl.y-30],[lane,gl.y-30],[lane,m.rowTop[0]-30],[tt[0],m.rowTop[0]-30],[tt[0],tt[1]]],dgNc,Sn,false,true,{t:dgFmt(Sn),x:lane,y:m.rowTop[0]+60,r:-1.5708});
+    const sb=strips.find(z=>z.r==0),yy=(sb?sb.sy+30:m.rowTop[0]+DH+30)+22;ws([[tb[0],tb[1]],[tb[0],yy],[bN.x-14,yy],[bN.x-14,bN.y+bN.h-8],[bN.x,bN.y+bN.h-8]],dgNc,Sn,true,true)}
+   else{ws([[gl.x+18+16*sis,gl.y+gl.h],[gl.x+18+16*sis,106],[tt[0],106],[tt[0],tt[1]]],dgNc,Sn,false,true,{t:dgFmt(Sn),x:tt[0]-60,y:106,r:0});
+    ws([[tb[0],tb[1]],[tb[0],m.rowTop[0]+DH+44],[Wp-70,m.rowTop[0]+DH+44],[Wp-70,bN.y+17],[bN.x+bN.w,bN.y+17]],dgNc,Sn,true,true)}}}
+ else if(entry){ /* sem DR: neutro direto na barra */ const l=gl.x+18+(up?14:16)*sis;if(up)ws([[l,gl.y],[l,gl.y-30],[bN.x-14,gl.y-30],[bN.x-14,bN.y+bN.h],[bN.x,bN.y+bN.h-8]],dgNc,Sn,false,true);else ws([[l,gl.y+gl.h],[l,60],[bN.x,bN.y+17]],dgNc,Sn,false,true)}
+ // DR -> pente
+ const s0=strips.find(z=>z.r==(Rr?Rr.r:0));
+ if(Rr&&s0)Rr.cond.forEach((l,j)=>{if(l=="N")return;const t=tB(Rr,j);if(up)ws([[t[0],t[1]],[t[0],Rr.y+DH+20+8*j],[s0.xa,Rr.y+DH+20+8*j]],co(l),Sf,true,true);else{const st=strips.find(z=>z.r==1);if(st)ws([[t[0],t[1]],[t[0],st.sy+10+8*j],[Math.max(t[0],st.xa),st.sy+10+8*j]],co(l),Sf,true,false)}});
+ // circuitos
+ const nC=Cs(0).length;
+ if(up){const base=m.rowTop[0]-34,cs=Cs(0);cs.forEach((e,i)=>{const Sx=num(e.c.s)||dgSec(num(e.c.a)||16,e.pol),ph=[];e.cond.forEach((l,j)=>{if(l=="N")return;const t=tT(e,j);ws([[t[0],t[1]],[t[0],18]],co(l),Sx,true,false,{t:dgFmt(Sx),x:t[0],y:Math.max(60,m.rowTop[0]-(70+(i%3)*34)),r:-1.5708});ph.push(t[0])});
+   const cx=e.x+e.w/2-1,needN=e.pol==1||e.cond.indexOf("N")<0&&false;const yP=base-13*(nC-1-i)-4,yN=base-13*i-10;
+   ws([[bP.x+34,yP],[cx-14*(e.pol==1?1:0)-(e.pol>1?0:0),yP],[cx-(e.pol==1?14:0),18]],dgPc,Math.min(Sx,Spe),true,false);
+   if(e.pol==1)ws([[bN.x,yN],[cx+14,yN],[cx+14,18]],dgNc,Sx,true,false);
+   ex.push([e.n,ph[0],18])})}
+ else{for(let r=1;r<R;r++){const cs=Cs(r);let lane=0;const cnt=cs.reduce((a,e)=>a+e.cond.filter(x=>x!="N").length,0);let kk=0;const bot=m.rowTop[r]+DH;cs.forEach(e=>{const Sx=num(e.c.s)||dgSec(num(e.c.a)||16,e.pol);e.cond.forEach((l,j)=>{if(l=="N")return;const t=tB(e,j),yl=bot+46+16*(cnt-1-kk);kk++;ws([[t[0],t[1]],[t[0],yl],[Wp-48,yl]],co(l),Sx,true,false,j==0?{t:dgFmt(Sx),x:Wp-130-(e.k%3)*46,y:yl-1,r:0}:null);if(j==0)ex.push([e.n,Wp-74-(e.k%3)*30,yl])})})}}
+ // desenhar fios
+ W.forEach(w=>dgWire(g,w.pts,w.col,w.wd,w.f0,w.f1));W.forEach(w=>{if(w.lab)dgLbl(g,w.lab.t,w.lab.x,w.lab.y,w.lab.r)});
+ ex.forEach(e=>dgTag(g,e[0],e[1],e[2]));
+ g.fillStyle="#9A9FA4";g.font="600 11px -apple-system,Helvetica,Arial,sans-serif";g.textAlign="center";g.textAlign="left";g.fillText("Imagem ilustrativa",30,Hp-26);
+ g.restore()}
+function dgRender(q,cv,o){const g=cv.getContext("2d"),m=dgModel(q),w=cv.width,h=cv.height,s=Math.min(w*.94/m.Wp,h*.94/m.Hp);const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,"#B9BFC7");bg.addColorStop(1,"#98A0A9");g.fillStyle=bg;g.fillRect(0,0,w,h);dgDraw(g,q,m,(w-m.Wp*s)/2,(h-m.Hp*s)/2,s,o||{})}
+function qShort(c){const t=c.t,p=qPol(t),a=c.a;if(/^mcb/.test(t))return`Disjuntor ${p}P curva ${c.c||"C"} ${a} A`;if(/^idr/.test(t))return`DR ${p}P ${a} A ${c.c||30} mA`;if(/^dps/.test(t))return`DPS classe ${c.c||"II"} ${p}P ${a} kA`;if(/^sec/.test(t))return`Seccionador ${p}P ${a} A`;return qNome(c)}
+function dgExport(q){const W=1400,m=dgModel(q),sis=+q.sis||1,Hd=Math.min(1300,Math.round(W*.94*m.Hp/m.Wp)+70),it=qItems(q),rl=Math.ceil(it.length/2),lh=84+rl*42,top=170,cv=document.createElement("canvas");cv.width=W;cv.height=top+Hd+lh+30;const g=cv.getContext("2d");
+ g.fillStyle="#fff";g.fillRect(0,0,W,cv.height);const tit=["Monofásico","Bifásico","Trifásico"][sis-1]+" "+(q.vt||"220")+"V";
+ g.fillStyle="#111";dgRR(g,W/2-300,16,600,80,10);g.fill();g.fillStyle="#fff";g.font="800 52px -apple-system,Helvetica,Arial,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(tit,W/2,57);
+ const cl=cli(q.cli);g.fillStyle="#12263A";g.font="700 28px -apple-system,Helvetica,Arial,sans-serif";g.fillText(q.nome||"Quadro elétrico",W/2,124);g.fillStyle="#5C6877";g.font="400 19px -apple-system,Helvetica,Arial,sans-serif";g.fillText((cl?cl.nome+" · ":"")+"ilustração de referência, sujeita a ajustes na montagem",W/2,152);
+ const c3=document.createElement("canvas");c3.width=W;c3.height=Hd;dgRender(q,c3,{});g.drawImage(c3,0,top);
+ const y0=top+Hd;g.textBaseline="alphabetic";g.textAlign="left";g.fillStyle="#12263A";g.font="700 22px -apple-system,Helvetica,Arial,sans-serif";g.fillText("Legenda",30,y0+34);
+ it.forEach((e,k)=>{const col=k%2,row=Math.floor(k/2),x=30+col*680,y=y0+78+row*42;g.fillStyle="#12263A";g.beginPath();g.arc(x+15,y-8,15,0,6.2832);g.fill();g.fillStyle="#fff";g.font="700 17px -apple-system,Helvetica,Arial,sans-serif";g.textAlign="center";g.fillText(String(e.n),x+15,y-2);
+  g.textAlign="left";g.fillStyle="#17263A";g.font="400 22px -apple-system,Helvetica,Arial,sans-serif";let tx=(e.c.n?e.c.n+" — ":"")+qShort(e.c)+(e.c.s?" · cabo "+dgFmt(e.c.s):"");while(g.measureText(tx).width>615&&tx.length>8)tx=tx.slice(0,-2);g.fillText(tx,x+42,y)});
+ return cv}
 function render(){let h;
  if(tab=="pai")h=pai();
  else if(tab=="orc")h=view?.t=="orc"?edOrc():view?.t=="novo"?novo():lsOrc();
